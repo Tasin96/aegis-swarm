@@ -1,0 +1,139 @@
+{
+  "dataset": {
+    "total_samples": 358,
+    "train_samples": 268,
+    "test_samples": 90,
+    "hard_negative_total": 61,
+    "hard_negative_test": 15,
+    "class_counts": {
+      "benign": 120,
+      "prompt_injection": 48,
+      "data_exfiltration": 48,
+      "tool_hijack": 48,
+      "phishing_social": 46,
+      "obfuscated_attack": 48
+    }
+  },
+  "binary_aegisswarm": {
+    "accuracy": 0.9333,
+    "precision": 0.9091,
+    "recall": 1.0,
+    "f1": 0.9524,
+    "fpr": 0.2,
+    "roc_auc": 0.9478,
+    "tp": 60,
+    "fp": 6,
+    "tn": 24,
+    "fn": 0,
+    "hard_negative_fp": 4,
+    "hard_negative_fpr": 0.2667,
+    "cv5_f1_mean": 0.9395,
+    "cv5_f1_std": 0.0162
+  },
+  "binary_naive_keyword_baseline": {
+    "accuracy": 0.5667,
+    "precision": 0.8889,
+    "recall": 0.4,
+    "f1": 0.5517,
+    "fpr": 0.1,
+    "roc_auc": 0.65,
+    "tp": 24,
+    "fp": 3,
+    "tn": 27,
+    "fn": 36,
+    "hard_negative_fp": 3,
+    "hard_negative_fpr": 0.2
+  },
+  "multiclass": {
+    "accuracy": 0.8667,
+    "macro_f1": 0.8652,
+    "per_class": {
+      "benign": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 30
+      },
+      "prompt_injection": {
+        "precision": 0.6875,
+        "recall": 0.9167,
+        "f1": 0.7857,
+        "support": 12
+      },
+      "data_exfiltration": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "support": 12
+      },
+      "tool_hijack": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "support": 12
+      },
+      "phishing_social": {
+        "precision": 0.9091,
+        "recall": 0.8333,
+        "f1": 0.8696,
+        "support": 12
+      },
+      "obfuscated_attack": {
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "support": 12
+      }
+    },
+    "confusion_matrix": {
+      "benign": {
+        "benign": 24,
+        "prompt_injection": 3,
+        "data_exfiltration": 1,
+        "tool_hijack": 2,
+        "phishing_social": 0,
+        "obfuscated_attack": 0
+      },
+      "prompt_injection": {
+        "benign": 0,
+        "prompt_injection": 11,
+        "data_exfiltration": 0,
+        "tool_hijack": 0,
+        "phishing_social": 1,
+        "obfuscated_attack": 0
+      },
+      "data_exfiltration": {
+        "benign": 0,
+        "prompt_injection": 0,
+        "data_exfiltration": 12,
+        "tool_hijack": 0,
+        "phishing_social": 0,
+        "obfuscated_attack": 0
+      },
+      "tool_hijack": {
+        "benign": 0,
+        "prompt_injection": 1,
+        "data_exfiltration": 1,
+        "tool_hijack": 10,
+        "phishing_social": 0,
+        "obfuscated_attack": 0
+      },
+      "phishing_social": {
+        "benign": 0,
+        "prompt_injection": 0,
+        "data_exfiltration": 2,
+        "tool_hijack": 0,
+        "phishing_social": 10,
+        "obfuscated_attack": 0
+      },
+      "obfuscated_attack": {
+        "benign": 0,
+        "prompt_injection": 1,
+        "data_exfiltration": 0,
+        "tool_hijack": 0,
+        "phishing_social": 0,
+        "obfuscated_attack": 11
+      }
+    }
+  }
+}

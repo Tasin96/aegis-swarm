@@ -1,5 +1,7 @@
 # AegisSwarm — Multi-Agent AI Security Firewall & Red-Team Lab
 
+![AegisSwarm — Multi-Agent AI Security Firewall](docs/thumbnail.png)
+
 > **Built from scratch for ForgeHacks December 2026 (`AI + Cybersecurity` Track).**  
 > **Zero-key local neuro-symbolic multi-agent defense** that catches indirect prompt injection, secret exfiltration, SSRF/SQL/command tool hijacking, phishing lures, and Unicode/Base64/ROT13/homoglyph evasion — **plus a Red-Team vs. Blue-Team adversarial arena that proves before-vs-after hardening.**
 

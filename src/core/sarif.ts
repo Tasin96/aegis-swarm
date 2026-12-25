@@ -90,7 +90,7 @@ export function buildSarifReport(scan: ScanResult, artifactUri = 'prompt-input.t
           driver: {
             name: 'AegisSwarm',
             version: '1.0.0',
-            informationUri: 'https://github.com/omitasinomi820/aegis-swarm',
+            informationUri: 'https://github.com/Tasin96/aegis-swarm',
             rules: Array.from(uniqueRules.values()),
           },
         },

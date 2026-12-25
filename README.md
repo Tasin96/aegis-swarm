@@ -70,7 +70,7 @@ Exact **byte-for-byte FNV-1a 32-bit feature hashing parity** between `ml/train.p
 | **Binary Accuracy** | 54.8% | **99.3%** (134/135) | **+44.5 pts** |
 | **Precision** | 85.4% | **98.9%** (90/91) | **+13.5 pts** |
 | **Recall (Threat Catch)** | 38.9% | **100.0%** (90/90) | **+61.1 pts** |
-| **ROC-AUC** | 62.5% | **100.0%** (0.9998) | **+37.5 pts** |
+| **ROC-AUC** | 62.8% | **100.0%** (0.9998) | **+37.2 pts** |
 | **Hard-Negative FPR** | 24.0% (6/25) | **0.0%** (0/25) | **−24.0 pts** |
 | **5-Fold Stratified CV Binary F1** | — | **97.0% ± 1.1%** | — |
 | **5-Fold Stratified CV ROC-AUC** | — | **99.2%** | — |

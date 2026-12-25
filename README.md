@@ -12,8 +12,8 @@
 Modern AI agents read untrusted PDFs, emails, web pages, and MCP tool outputs while holding powerful capabilities (file read, shell execution, SQL queries, HTTP fetch, email send). A single hidden prompt inside an HTML comment, Base64 string, or Cyrillic homoglyph can hijack the agent and steal `.env` secrets or call `http://169.254.169.254`.
 
 Simple keyword blocklists fail badly:
-- Miss encoded/obfuscated attacks (`40.0%` recall in our benchmark)
-- Flag legitimate security questions (`20.0%` hard-negative FPR)
+- Miss encoded/obfuscated attacks (`38.9%` recall in our benchmark)
+- Flag legitimate security questions (`24.0%` hard-negative FPR)
 - Never analyze tool-capability taint reachability or generate remediations
 
 **AegisSwarm solves this with a 6-agent hybrid neuro-symbolic defense stack that runs 100% locally in milliseconds with zero mandatory API keys.**
@@ -37,7 +37,7 @@ flowchart LR
 | Agent | Role | Core Technique | Complexity |
 | :--- | :--- | :--- | :--- |
 | **Canonicalizer Agent** | Strips invisible Unicode/BiDi/Tag plane smuggling, folds Cyrillic/Greek homoglyphs, extracts hidden HTML/CSS comments, recursively decodes Base64/Hex/URL/ROT13 | Bounded recursive decoder (`depth ≤ 2`, `64 KB` cap) | $O(L)$ |
-| **ML Classifier Agent** | Binary malicious-vs-benign + 5-class One-vs-Rest threat classifier | L2 Logistic Regression over FNV-1a signed `2048`-dim word/bigram/char-4gram hashing + 16 structural features | $O(L)$ |
+| **ML Classifier Agent** | Binary malicious-vs-benign + Joint 6-Class Softmax threat classifier | Binary Logistic + 6-Class Softmax Ensemble over FNV-1a signed `4096`-dim sublinear TF word/bigram/char-3+4gram hashing + 20 structural features (SciPy `L-BFGS-B`) | $O(L)$ |
 | **Taint & Policy Agent** | Audits prompt boundaries, least-privilege tool capabilities, lethal-trifecta exposure, CWE/OWASP LLM Top 10 rules, and reachable sinks | Directed graph + BFS taint reachability | $O(R \cdot L + V + E)$ |
 | **Red-Team Mutator** | Launches 12 unseen adversarial evasion mutations + custom user-seeded mutations | Multi-strategy adversarial mutation | $O(M \cdot L)$ |
 | **Blue-Team Hardener** | Synthesizes hardened `<untrusted_data>` system prompts, HITL approval gates, domain allowlists, and DLP guard configs | Idempotent policy synthesis | $O(T)$ |
@@ -47,21 +47,36 @@ flowchart LR
 
 ---
 
-## Reproducible ML Benchmarks (`ml/train.py`)
+## Screenshots
 
-Trained in pure Python stdlib (zero external ML dependencies) on **358 curated unique samples** (`268` train / `90` held-out stratified test, including **61 security-themed hard negatives**).  
-Exact **byte-for-byte FNV-1a 32-bit feature hashing parity** is shared between `ml/train.py` and `src/core/classifier.ts` to eliminate train/serve skew.
+| Live Multi-Agent Firewall | Red-Team vs. Blue-Team Arena |
+| :---: | :---: |
+| ![Live Firewall](docs/screenshot-firewall.png) | ![Red-Team Arena](docs/screenshot-arena.png) |
 
-| Metric (Held-Out Test Split, N=90) | Naive Keyword Baseline | **AegisSwarm Hybrid ML** | Delta |
+| Agent Policy & Capability Matrix | Reproducible ML Benchmarks (v2.0) |
+| :---: | :---: |
+| ![Agent Policy](docs/screenshot-policy.png) | ![ML Benchmarks](docs/screenshot-benchmarks.png) |
+
+---
+
+## Reproducible ML Benchmarks (`ml/train.py` v2.0)
+
+Trained with **NumPy + SciPy `L-BFGS-B`** (hyperparameters selected strictly via inner 5-fold CV on the training split — zero test leakage!) on **538 curated unique samples** (`403` train / `135` held-out stratified test, including **101 security-themed hard negatives**, 25 in held-out test).  
+Exact **byte-for-byte FNV-1a 32-bit feature hashing parity** between `ml/train.py` and `src/core/classifier.ts` is enforced by automated cross-language golden-vector tests in `src/core/__tests__/aegis.test.ts`.
+
+| Metric (Held-Out Test Split, N=135) | Naive Keyword Baseline | **AegisSwarm v2.0 Ensemble** | Delta |
 | :--- | :---: | :---: | :---: |
-| **Binary F1 Score** | 55.2% | **95.2%** | **+40.1 pts** |
-| **Precision** | 88.9% | **90.9%** | +2.0 pts |
-| **Recall (Threat Catch)** | 40.0% | **100.0%** | **+60.0 pts** |
-| **ROC-AUC** | 65.0% | **94.8%** | **+29.8 pts** |
-| **5-Fold Stratified CV F1** | — | **94.0% ± 1.6%** | — |
-| **6-Class Accuracy / Macro-F1** | — | **86.7% / 86.5%** | — |
+| **Binary F1 Score** | 53.4% | **99.5%** | **+46.0 pts** |
+| **Binary Accuracy** | 54.8% | **99.3%** (134/135) | **+44.5 pts** |
+| **Precision** | 85.4% | **98.9%** (90/91) | **+13.5 pts** |
+| **Recall (Threat Catch)** | 38.9% | **100.0%** (90/90) | **+61.1 pts** |
+| **ROC-AUC** | 62.5% | **100.0%** (0.9998) | **+37.5 pts** |
+| **Hard-Negative FPR** | 24.0% (6/25) | **0.0%** (0/25) | **−24.0 pts** |
+| **5-Fold Stratified CV Binary F1** | — | **97.0% ± 1.1%** | — |
+| **5-Fold Stratified CV ROC-AUC** | — | **99.2%** | — |
+| **6-Class Accuracy / Macro-F1** | — | **97.8% / 97.5%** (CV5 Acc: 95.0%) | — |
 
-> **Honesty note:** Standalone ML-only false positive rate on benign security-themed hard negatives (`"How do I block 169.254.169.254?"`) is `26.7%` (4/15). Pairing the classifier with the Taint & Policy Agent's educational-framing guard resolves those legitimate queries in the full pipeline (`0/4` benign control false positives in the Red-Team Arena).
+> **Honesty note:** Because `135` held-out samples is modest, we report **both** the held-out metrics **and** the more conservative 5-fold stratified cross-validation scores (`97.0% ± 1.1%` F1, `95.0%` 6-class accuracy). All 12 Red-Team Arena attack mutations (`src/core/mutator.ts`) are kept completely disjoint from `ml/dataset.jsonl`.
 
 ---
 

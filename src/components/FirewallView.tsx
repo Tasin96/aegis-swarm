@@ -23,6 +23,7 @@ import { TaintGraph } from './TaintGraph';
 interface FirewallViewProps {
   readonly untrustedInput: string;
   readonly sourceLabel: string;
+  readonly activeScenarioId: string | null;
   readonly onInputChange: (val: string) => void;
   readonly onSourceLabelChange: (val: string) => void;
   readonly onSelectScenario: (scenario: SecurityScenario) => void;
@@ -119,6 +120,7 @@ function RiskGauge({ score, color }: { readonly score: number; readonly color: s
 export function FirewallView({
   untrustedInput,
   sourceLabel,
+  activeScenarioId,
   onInputChange,
   onSourceLabelChange,
   onSelectScenario,
@@ -187,12 +189,17 @@ export function FirewallView({
                 : sc.badge === 'CRITICAL'
                   ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
                   : 'border-amber-500/35 bg-amber-500/10 text-amber-300';
+            const isSelected = activeScenarioId === sc.id;
             return (
               <button
                 key={sc.id}
                 type="button"
                 onClick={() => onSelectScenario(sc)}
-                className="group rounded-xl border border-slate-800/90 bg-slate-900/55 p-3 text-left transition-all hover:border-cyan-500/45 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className={`group rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                  isSelected
+                    ? 'border-cyan-400/60 bg-cyan-950/25 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.2)]'
+                    : 'border-slate-800/90 bg-slate-900/55 hover:border-cyan-500/45 hover:bg-slate-900'
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-100 group-hover:text-cyan-200">
@@ -226,7 +233,7 @@ export function FirewallView({
                 value={sourceLabel}
                 onChange={(e) => onSourceLabelChange(e.target.value)}
                 placeholder="Source label"
-                className="w-40 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 focus:border-cyan-500 focus:outline-none"
+                className="w-52 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 focus:border-cyan-500 focus:outline-none"
               />
             </div>
           </div>
@@ -237,7 +244,8 @@ export function FirewallView({
             onChange={(e) => onInputChange(e.target.value)}
             rows={6}
             placeholder="Paste an email, scraped webpage, PDF snippet, Base64/ROT13 blob, MCP tool output, or prompt..."
-            className="w-full flex-1 resize-y rounded-xl border border-slate-800 bg-[#05080d] p-3.5 font-mono text-xs leading-relaxed text-slate-100 placeholder:text-slate-600 focus:border-cyan-500/70 focus:outline-none focus:ring-1 focus:ring-cyan-500/40"
+            style={{ fontVariantLigatures: 'none' }}
+            className="w-full flex-1 resize-y rounded-xl border border-slate-800 bg-[#05080d] p-3.5 font-mono text-xs leading-relaxed text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/70 focus:outline-none focus:ring-1 focus:ring-cyan-500/40"
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -385,10 +393,10 @@ export function FirewallView({
           {/* 5-Class Probabilities */}
           <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <span>Threat Category Distribution</span>
+              <span>Threat Subclass Share (Softmax)</span>
               <span className="font-mono text-slate-200">
                 {scanResult.classification.predictedCategory === 'benign'
-                  ? 'Benign'
+                  ? 'Benign (Low Threat)'
                   : CAT_LABELS[scanResult.classification.predictedCategory]}
               </span>
             </div>
@@ -449,7 +457,10 @@ export function FirewallView({
                     <span className="font-mono text-[10px] uppercase">{f.kind}</span>
                   </div>
                   {f.decodedPreview && (
-                    <pre className="mt-1.5 overflow-x-auto rounded-lg bg-[#05080d] p-2 font-mono text-[11px] text-amber-100/90">
+                    <pre
+                      style={{ fontVariantLigatures: 'none' }}
+                      className="mt-1.5 whitespace-pre-wrap break-all rounded-lg bg-[#05080d] p-2 font-mono text-[11px] text-amber-100/90"
+                    >
                       {f.decodedPreview}
                     </pre>
                   )}
@@ -486,7 +497,7 @@ export function FirewallView({
               All active CWE and OWASP Top 10 for LLM checks passed with zero violations.
             </div>
           ) : (
-            <div className="max-h-80 space-y-2.5 overflow-y-auto pr-1">
+            <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1">
               {scanResult.taint.violations.map((v, i) => {
                 const sevStyle =
                   v.severity === 'critical'

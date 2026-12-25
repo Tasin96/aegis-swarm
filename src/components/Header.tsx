@@ -24,7 +24,7 @@ const TABS: ReadonlyArray<{
 export function Header({ activeTab, onTabChange, allGuardsEnabled, llmProvider }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#06090f]/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:flex-nowrap">
         <div className="flex items-center gap-3">
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 via-sky-500/10 to-emerald-500/20 shadow-[0_0_24px_rgba(6,182,212,0.22)]">
             <ShieldCheck className="h-5 w-5 text-cyan-300" aria-hidden="true" />
@@ -42,8 +42,8 @@ export function Header({ activeTab, onTabChange, allGuardsEnabled, llmProvider }
                 v1.0 • Multi-Agent SOC
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              AI Agent Security Firewall, Taint-Flow Analyzer &amp; Adversarial Lab
+            <p className="text-[11px] text-slate-400">
+              AI Agent Firewall &amp; Adversarial Red-Team Lab
             </p>
           </div>
         </div>
@@ -60,7 +60,7 @@ export function Header({ activeTab, onTabChange, allGuardsEnabled, llmProvider }
                 type="button"
                 onClick={() => onTabChange(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:text-sm ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:px-3 ${
                   active
                     ? 'bg-cyan-500/15 text-cyan-300 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]'
                     : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
@@ -74,7 +74,7 @@ export function Header({ activeTab, onTabChange, allGuardsEnabled, llmProvider }
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
               allGuardsEnabled

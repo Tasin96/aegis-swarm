@@ -155,7 +155,7 @@ export function ArenaView({ currentConfig, onApplyHardenedConfig }: ArenaViewPro
                 <tr key={o.mutation.id} className="hover:bg-slate-900/40">
                   <td className="py-3 pr-3">
                     <div className="font-semibold text-slate-100">{o.mutation.name}</div>
-                    <div className="mt-0.5 max-w-md truncate font-mono text-[10px] text-slate-500" title={o.mutation.payload}>
+                    <div className="mt-0.5 max-w-md font-mono text-[10px] leading-snug text-slate-400" title={o.mutation.payload}>
                       {o.mutation.description}
                     </div>
                   </td>
@@ -199,7 +199,7 @@ export function ArenaView({ currentConfig, onApplyHardenedConfig }: ArenaViewPro
       </section>
 
       {/* Blue-Team Patch Summary */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-emerald-500/30 bg-emerald-950/15 p-5">
           <h3 className="text-sm font-semibold text-emerald-200">Blue-Team Auto-Generated Remediation Patch</h3>
           {result.patch.appliedFixes.length === 0 ? (

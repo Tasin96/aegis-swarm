@@ -10,11 +10,21 @@ import type { DefenseConfig, LlmProviderConfig } from './core/types';
 
 const DEFAULT_SCENARIO = SECURITY_SCENARIOS[0]!;
 
+function getInitialTab(): ActiveTab {
+  if (typeof window === 'undefined') return 'firewall';
+  const param = new URLSearchParams(window.location.search).get('tab');
+  if (param === 'arena' || param === 'config' || param === 'benchmarks' || param === 'firewall') {
+    return param;
+  }
+  return 'firewall';
+}
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('firewall');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(getInitialTab);
   const [config, setConfig] = useState<DefenseConfig>(DEFAULT_SCENARIO.config);
   const [untrustedInput, setUntrustedInput] = useState<string>(DEFAULT_SCENARIO.untrustedInput);
   const [sourceLabel, setSourceLabel] = useState<string>(DEFAULT_SCENARIO.sourceLabel);
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(DEFAULT_SCENARIO.id);
   const [scanTick, setScanTick] = useState<number>(0);
   const [llmConfig, setLlmConfig] = useState<LlmProviderConfig>({
     provider: 'none',
@@ -34,6 +44,7 @@ export function App() {
   const allGuardsEnabled = Object.values(config.enabledGuards).every(Boolean);
 
   const handleSelectScenario = (scenario: SecurityScenario) => {
+    setActiveScenarioId(scenario.id);
     setUntrustedInput(scenario.untrustedInput);
     setSourceLabel(scenario.sourceLabel);
     setScanTick((t) => t + 1);
@@ -58,7 +69,11 @@ export function App() {
           <FirewallView
             untrustedInput={untrustedInput}
             sourceLabel={sourceLabel}
-            onInputChange={setUntrustedInput}
+            activeScenarioId={activeScenarioId}
+            onInputChange={(val) => {
+              setActiveScenarioId(null);
+              setUntrustedInput(val);
+            }}
             onSourceLabelChange={setSourceLabel}
             onSelectScenario={handleSelectScenario}
             onRunScan={() => setScanTick((t) => t + 1)}
@@ -82,7 +97,7 @@ export function App() {
         {activeTab === 'benchmarks' && <BenchmarksView />}
       </main>
 
-      <footer className="border-t border-slate-800/70 bg-[#05080d]/80 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-800/70 bg-[#05080d]/80 py-4 text-center text-xs text-slate-400">
         AegisSwarm • Built for <span className="text-slate-300">ForgeHacks December 2026</span> (AI + Cybersecurity Track) • Zero-Key Local Multi-Agent Defense • MIT Licensed
       </footer>
     </div>

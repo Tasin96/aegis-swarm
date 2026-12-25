@@ -306,7 +306,6 @@ export function runAdversarialArena(
     summary: `Baseline audit complete: ${baselineBypassCount}/${attacks.length} attacks bypassed defenses.`,
     evidence: outcomes
       .filter((o) => o.bypassedBaseline)
-      .slice(0, 6)
       .map((o) => `Bypassed: ${o.mutation.name} (${o.baselineVerdict}, score ${o.baselineScore})`),
   });
 

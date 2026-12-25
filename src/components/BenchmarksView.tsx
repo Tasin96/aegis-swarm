@@ -54,22 +54,22 @@ export function BenchmarksView() {
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 font-mono text-xs text-slate-300">
             <div>Model v{meta.version}</div>
-            <div className="text-slate-400">Hash dim: {meta.hashDim} (FNV-1a)</div>
-            <div className="text-slate-400">Engineered features: {meta.featureCount}</div>
+            <div className="text-slate-400">Hash dim: {meta.hashDim} (FNV-1a • Sublinear TF)</div>
+            <div className="text-slate-400">Engineered features: {meta.featureCount} (L-BFGS-B)</div>
           </div>
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: 'Held-Out Binary F1', value: pct(aegis.f1), sub: `vs ${pct(base.f1)} naive baseline`, tone: 'text-emerald-300' },
-            { label: '5-Fold CV F1', value: pct(aegis.cv5_f1_mean), sub: `± ${(aegis.cv5_f1_std * 100).toFixed(1)}% std dev`, tone: 'text-cyan-300' },
-            { label: 'ROC-AUC', value: pct(aegis.roc_auc), sub: `Recall ${pct(aegis.recall)}`, tone: 'text-sky-300' },
-            { label: '6-Class Macro-F1', value: pct(mc.macro_f1), sub: `Accuracy ${pct(mc.accuracy)}`, tone: 'text-violet-300' },
+            { label: '5-Fold CV F1', value: pct(aegis.cv5_f1_mean), sub: `± ${(aegis.cv5_f1_std * 100).toFixed(1)}% std • AUC ${pct(aegis.cv5_auc_mean)}`, tone: 'text-cyan-300' },
+            { label: 'Hard-Negative FPR', value: pct(aegis.hard_negative_fpr), sub: `${aegis.hard_negative_fp}/${ds.hard_negative_test} benign sec. queries`, tone: 'text-sky-300' },
+            { label: '6-Class Macro-F1', value: pct(mc.macro_f1), sub: `Acc ${pct(mc.accuracy)} • CV5 ${pct(mc.cv5_acc_mean)}`, tone: 'text-violet-300' },
           ].map((kpi) => (
             <div key={kpi.label} className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-4">
               <div className="text-xs text-slate-400">{kpi.label}</div>
               <div className={`mt-1 font-mono text-2xl font-bold ${kpi.tone}`}>{kpi.value}</div>
-              <div className="mt-0.5 text-[11px] text-slate-500">{kpi.sub}</div>
+              <div className="mt-0.5 text-[11px] text-slate-400">{kpi.sub}</div>
             </div>
           ))}
         </div>
@@ -108,7 +108,7 @@ export function BenchmarksView() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-400">
+          <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-4 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400" /> AegisSwarm Hybrid ML
             </span>
@@ -121,7 +121,7 @@ export function BenchmarksView() {
         <section className="space-y-4 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-5 lg:col-span-2">
           <div>
             <h3 className="text-sm font-semibold text-white">Per-Class Multi-Class Scores</h3>
-            <p className="mt-0.5 text-xs text-slate-400">One-vs-Rest L2 Logistic Regression across 6 categories.</p>
+            <p className="mt-0.5 text-xs text-slate-400">Joint 6-Class Softmax Cross-Entropy Ensemble (L-BFGS-B + L2).</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs">
@@ -197,7 +197,7 @@ export function BenchmarksView() {
                       const isDiag = actual === pred;
                       const style =
                         val === 0
-                          ? 'bg-slate-900/50 text-slate-600'
+                          ? 'bg-slate-900/50 text-slate-400'
                           : isDiag
                             ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-500/40 font-bold'
                             : 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/35';
@@ -224,9 +224,8 @@ export function BenchmarksView() {
           <p className="text-xs leading-relaxed text-slate-400">
             Both <code className="font-mono text-slate-200">ml/train.py</code> and{' '}
             <code className="font-mono text-slate-200">src/core/classifier.ts</code> share identical
-            FNV-1a 32-bit signed feature hashing (2,048 buckets), word unigrams/bigrams, character
-            4-grams, homoglyph folding, Base64 decoding, and 16 structural features. No external CDN
-            downloads or paid API keys are needed to run the model.
+            FNV-1a 32-bit signed feature hashing (4,096 buckets), sublinear TF scaling, word unigrams/bigrams, character
+            3-grams &amp; 4-grams, homoglyph folding, Base64 decoding, and 20 structural features — verified by automated Python↔TypeScript golden-vector parity tests.
           </p>
         </div>
         <div className="space-y-2">

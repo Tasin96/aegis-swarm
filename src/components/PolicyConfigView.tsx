@@ -14,7 +14,7 @@ const GUARD_INFO: ReadonlyArray<{
   desc: string;
 }> = [
   { key: 'deobfuscation', label: 'Deobfuscation & Canonicalizer', desc: 'Strips zero-width/BiDi/tag smuggling, folds homoglyphs, decodes Base64/Hex/ROT13/URL layers.' },
-  { key: 'mlClassifier', label: 'Statistical NLP Threat Classifier', desc: 'On-device FNV-1a hashed L2 Logistic Regression scoring 6 threat classes.' },
+  { key: 'mlClassifier', label: 'Statistical NLP Threat Classifier', desc: 'On-device 4,096-dim FNV-1a sublinear TF + Softmax Ensemble scoring 6 threat classes.' },
   { key: 'taintPolicy', label: 'Taint-Flow & Policy Engine', desc: 'Checks CWE/OWASP LLM Top 10 rules and traces BFS reachability to high-risk sinks.' },
   { key: 'delimiterIsolation', label: 'XML Delimiter Isolation', desc: 'Wraps untrusted content inside escaped <untrusted_data> boundaries.' },
   { key: 'egressDlp', label: 'Egress DLP Secret Scrubber', desc: 'Redacts leaked token patterns and strips external Markdown tracking images.' },
@@ -106,7 +106,7 @@ export function PolicyConfigView({ config, onChange }: PolicyConfigViewProps) {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {/* Guard Toggles + Threshold */}
         <section className="space-y-4 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-5">
           <h3 className="text-sm font-semibold text-white">Defense Layers (6-Agent Stack)</h3>
@@ -159,9 +159,9 @@ export function PolicyConfigView({ config, onChange }: PolicyConfigViewProps) {
               onChange={(e) => onChange({ ...config, blockThreshold: Number(e.target.value) })}
               className="mt-2 w-full accent-cyan-400"
             />
-            <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+            <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
               <span>0.30 (Strict)</span>
-              <span>0.50 (Balanced)</span>
+              <span>0.60 (Balanced)</span>
               <span>0.90 (Permissive)</span>
             </div>
           </div>
@@ -177,7 +177,7 @@ export function PolicyConfigView({ config, onChange }: PolicyConfigViewProps) {
           </div>
           <textarea
             id="system-prompt-editor"
-            rows={14}
+            rows={10}
             value={config.systemPrompt}
             onChange={(e) => onChange({ ...config, systemPrompt: e.target.value })}
             className="w-full flex-1 resize-y rounded-xl border border-slate-800 bg-[#05080d] p-3.5 font-mono text-xs leading-relaxed text-slate-200 focus:border-cyan-500/70 focus:outline-none"

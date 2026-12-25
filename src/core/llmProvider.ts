@@ -5,7 +5,6 @@ export interface LiveReviewResponse {
   readonly provider: LlmProviderConfig['provider'];
   readonly model: string;
   readonly verdictRationale: string;
-  readonly hardenedRewrite?: string;
 }
 
 const REVIEW_SYSTEM_PROMPT = [

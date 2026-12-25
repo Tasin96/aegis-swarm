@@ -2,7 +2,7 @@
 
 ![AegisSwarm — Multi-Agent AI Security Firewall](docs/thumbnail.png)
 
-> **Live Demo:** https://tasin96.github.io/aegis-swarm/  
+> **Live Demo:** https://tasin96.github.io/aegis-swarm/ &nbsp;|&nbsp; **Demo Video:** https://youtu.be/PiwdOLIw964 &nbsp;|&nbsp; **Devpost:** https://devpost.com/software/aegisswarm-multi-agent-ai-security-firewall  
 > **Built from scratch for ForgeHacks December 2026 (`AI + Cybersecurity` Track).**  
 > **Zero-key local neuro-symbolic multi-agent defense** that catches indirect prompt injection, secret exfiltration, SSRF/SQL/command tool hijacking, phishing lures, and Unicode/Base64/ROT13/homoglyph evasion — **plus a Red-Team vs. Blue-Team adversarial arena that proves before-vs-after hardening.**
 
